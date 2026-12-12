@@ -76,6 +76,28 @@ class PyJWS:
         self._algorithms[alg_id] = alg_obj
         self._valid_algs.add(alg_id)
 
+    def replace_algorithm(self, alg_id: str, alg_obj: Algorithm) -> None:
+        """
+        Replaces the handler for an already registered Algorithm.
+
+        The replacement must implement the same algorithm. The registry entry
+        is updated without unregistering the algorithm. Concurrent changes to
+        the registry must be coordinated by the caller.
+
+        :param str alg_id: the ID of the Algorithm
+        :param alg_obj: the replacement Algorithm object
+        :type alg_obj: Algorithm
+        :raises KeyError: if algorithm is not registered.
+        :raises TypeError: if alg_obj is not an Algorithm.
+        """
+        if alg_id not in self._algorithms:
+            raise KeyError("Algorithm is not registered.")
+
+        if not isinstance(alg_obj, Algorithm):
+            raise TypeError("Object is not of type `Algorithm`")
+
+        self._algorithms[alg_id] = alg_obj
+
     def unregister_algorithm(self, alg_id: str) -> None:
         """
         Unregisters an Algorithm for use when creating and verifying tokens
@@ -480,6 +502,7 @@ encode = _jws_global_obj.encode
 decode_complete = _jws_global_obj.decode_complete
 decode = _jws_global_obj.decode
 register_algorithm = _jws_global_obj.register_algorithm
+replace_algorithm = _jws_global_obj.replace_algorithm
 unregister_algorithm = _jws_global_obj.unregister_algorithm
 get_algorithm_by_name = _jws_global_obj.get_algorithm_by_name
 get_unverified_header = _jws_global_obj.get_unverified_header

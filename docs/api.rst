@@ -9,6 +9,8 @@ API Reference
 
 .. autofunction:: decode_complete(jwt, key="", algorithms=None, options=None, verify=None, detached_payload=None, audience=None, issuer=None, subject=None, leeway=0) -> dict[str, typing.Any]
 
+.. autofunction:: replace_algorithm(alg_id, alg_obj)
+
 .. autoclass:: PyJWT
     :class-doc-from: init
     :members:

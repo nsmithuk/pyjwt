@@ -3,6 +3,8 @@ from decimal import Decimal
 
 import pytest
 
+import jwt
+
 from jwt.algorithms import NoneAlgorithm, has_crypto
 from jwt.api_jwk import PyJWK
 from jwt.api_jws import PyJWS
@@ -62,6 +64,44 @@ class TestJWS:
                 "AAA123",
                 {},  # type: ignore[arg-type]
             )
+
+    def test_replace_algo_replaces_handler(self, jws: PyJWS) -> None:
+        original = jws.get_algorithm_by_name("none")
+        replacement = NoneAlgorithm()
+        supported = jws.get_algorithms()
+
+        jws.replace_algorithm("none", replacement)
+
+        assert jws.get_algorithm_by_name("none") is replacement
+        assert replacement is not original
+        assert jws.get_algorithms() == supported
+
+    def test_replace_algo_throws_error_if_not_registered(self, jws: PyJWS) -> None:
+        supported = jws.get_algorithms()
+        with pytest.raises(KeyError):
+            jws.replace_algorithm("AAA", NoneAlgorithm())
+        assert jws.get_algorithms() == supported
+
+    def test_replace_algo_rejects_non_algorithm_obj(self, jws: PyJWS) -> None:
+        original = jws.get_algorithm_by_name("none")
+        with pytest.raises(TypeError):
+            jws.replace_algorithm("none", {})  # type: ignore[arg-type]
+        assert jws.get_algorithm_by_name("none") is original
+
+    def test_replace_algo_rejects_excluded_algorithm(self) -> None:
+        jws = PyJWS(algorithms=["HS256"])
+        with pytest.raises(KeyError):
+            jws.replace_algorithm("none", NoneAlgorithm())
+        assert jws.get_algorithms() == ["HS256"]
+
+    def test_replace_algo_module_level(self) -> None:
+        original = jwt.get_algorithm_by_name("none")
+        replacement = NoneAlgorithm()
+        try:
+            jwt.replace_algorithm("none", replacement)
+            assert jwt.get_algorithm_by_name("none") is replacement
+        finally:
+            jwt.replace_algorithm("none", original)
 
     def test_unregister_algo_removes_algorithm(self, jws: PyJWS) -> None:
         supported = jws.get_algorithms()

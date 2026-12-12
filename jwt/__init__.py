@@ -4,6 +4,7 @@ from .api_jws import (
     get_algorithm_by_name,
     get_unverified_header,
     register_algorithm,
+    replace_algorithm,
     unregister_algorithm,
 )
 from .api_jwt import PyJWT, decode, decode_complete, encode
@@ -54,6 +55,7 @@ __all__ = [
     "encode",
     "get_unverified_header",
     "register_algorithm",
+    "replace_algorithm",
     "unregister_algorithm",
     "get_algorithm_by_name",
     # Warnings
